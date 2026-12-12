@@ -53,6 +53,16 @@ packaging/linux/build_appimage.sh                      # dist/DeluxeCHD-x86_64.A
 - Not yet verified for real: a full CI run, the Windows installer and its silent self-update, and conversions with a real `chdman` (only a stub has been used).
 - There is no cancel button; quitting mid-run can leave a partial `.chd` or a `tmp_` folder (originals are safe).
 
+## Git and Orca workflow
+
+- The main checkout (the project folder itself) stays on `main` and is only for pulling, building and installing. Do no work there.
+- Each task gets its own short-lived Orca workspace, named for the task (e.g. `fix-tray-icon`), branched from `main`. No long-lived devel/next branches.
+- Start a new chat when the topic changes, so context stays small.
+- When done: push the branch, open a pull request into `main`, and merge once CI is green. GitHub deletes the branch on merge (auto-delete head branches is on).
+- After the merge: remove the workspace in Orca, then pull `main` in the main checkout.
+- Two tasks at once means two workspaces, never two agents in the same workspace.
+- Releases are tagged from `main` (CI does this on every push, see above).
+
 ## How to work here (owner preferences)
 
 - **Communication:** concise, plain answers. Explain trade-offs only when they matter.
