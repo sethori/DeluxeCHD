@@ -67,6 +67,7 @@ packaging/linux/build_appimage.sh                      # dist/DeluxeCHD-x86_64.A
 
 - **Communication:** concise, plain answers. Explain trade-offs only when they matter.
 - **Git:** commit freely on feature branches with clear messages. **Ask before pushing**, opening PRs, or touching `main`.
+- **No AI attribution:** never add yourself or any AI as an author or contributor. No `Co-Authored-By` trailers, "Generated with …" lines, or AI names in commits, PR descriptions, release notes, changelogs or file headers.
 - **Upkeep (required on every change):**
   - Add a line to `CHANGELOG.md` for any user-visible change or fix, under a heading for today's date (create it if needed).
   - Update the **Milestones** and **Known open issues** sections above when they change.
