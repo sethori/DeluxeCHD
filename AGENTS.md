@@ -55,18 +55,15 @@ packaging/linux/build_appimage.sh                      # dist/DeluxeCHD-x86_64.A
 
 ## Git and Orca workflow
 
-- The main checkout (the project folder itself) stays on `main` and is only for pulling, building and installing. Do no work there.
-- Each task gets its own short-lived Orca workspace, named for the task (e.g. `fix-tray-icon`), branched from `main`. No long-lived devel/next branches.
-- Start a new chat when the topic changes, so context stays small.
-- When done: push the branch, open a pull request into `main`, and merge once CI is green. GitHub deletes the branch on merge (auto-delete head branches is on).
-- After the merge: remove the workspace in Orca, then pull `main` in the main checkout.
-- Two tasks at once means two workspaces, never two agents in the same workspace.
-- Releases are tagged from `main` (CI does this on every push, see above).
+- Keep two permanent Orca workspaces and branches. The project folder stays on stable `main` for builds, installs and releases. Never develop or push directly there.
+- All agents reuse the `dev` workspace on `dev` for development, fixes, experiments and tests. Start a new chat when the topic changes. Never create per-task branches, workspaces or PRs.
+- Check the branch and working tree first. Coordinate overlapping edits and commits with other agents, preserve existing work and commit only your changes. Push to `origin/dev` when a remote is configured. CI tests and builds `dev` without publishing a release.
+- Open a `dev` → `main` PR only when Seth is ready to release. Wait for green CI and Seth's explicit instruction to merge. Prefer a merge commit to preserve ancestry. Every push to `main` triggers a release.
+- After release, keep both branches and workspaces. Fetch, fast-forward `main` to `origin/main`, then fast-forward `dev` to the released commit and push `dev`. If histories diverge, coordinate integration without rewriting shared history.
 
 ## How to work here (owner preferences)
 
 - **Communication:** concise, plain answers. Explain trade-offs only when they matter.
-- **Git:** commit freely on feature branches with clear messages. **Ask before pushing**, opening PRs, or touching `main`.
 - **No AI attribution:** never add yourself or any AI as an author or contributor. No `Co-Authored-By` trailers, "Generated with …" lines, or AI names in commits, PR descriptions, release notes, changelogs or file headers.
 - **Upkeep (required on every change):**
   - Add a line to `CHANGELOG.md` for any user-visible change or fix, under a heading for today's date (create it if needed).
