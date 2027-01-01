@@ -1,8 +1,9 @@
 name: Build
 
 # Every push (any branch) and PR: run tests and build both packages (downloadable as workflow artifacts).
-# Every push to main also publishes the next version (1.0.1 → 1.0.2 … 1.0.9 → 1.1.0, see
-# packaging/version.py) as a GitHub release and tag with:
+# A push to main also publishes the next version (1.0.1 → 1.0.2 … 1.0.9 → 1.1.0) as a GitHub release
+# and tag, unless only documents changed since the latest release. packaging/version.py decides both.
+# A release has:
 #   DeluxeCHD-x86_64.AppImage, DeluxeCHD-Setup-x64.exe, SHA256SUMS
 # The in-app updater depends on those exact asset names.
 
@@ -50,14 +51,25 @@ jobs:
       - id: v
         run: |
           NEXT=$(python3 packaging/version.py next)
+          VERSION="$NEXT-dev.$GITHUB_RUN_NUMBER"
+          RELEASE=false
           if [[ "$GITHUB_EVENT_NAME" == "push" && "$GITHUB_REF" == "refs/heads/main" ]]; then
-            echo "version=$NEXT" >> "$GITHUB_OUTPUT"
-            echo "release=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "version=$NEXT-dev.$GITHUB_RUN_NUMBER" >> "$GITHUB_OUTPUT"
-            echo "release=false" >> "$GITHUB_OUTPUT"
+            # Only a clear "skip" skips the release
+            DECISION=$(python3 packaging/version.py check) || DECISION="release: the check failed"
+            if [[ "$DECISION" == "skip: "* ]]; then
+              VERSION="0.0.0"  # unstamped
+              MESSAGE="No release published: ${DECISION#skip: }."
+            else
+              VERSION="$NEXT"
+              RELEASE=true
+              MESSAGE="Publishing $NEXT: ${DECISION#release: }."
+            fi
+            echo "::notice title=Release::$MESSAGE"
+            echo "$MESSAGE" >> "$GITHUB_STEP_SUMMARY"
           fi
-          echo "Version: $NEXT"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "release=$RELEASE" >> "$GITHUB_OUTPUT"
+          echo "Version: $VERSION"
 
   appimage:
     needs: [test, version]
@@ -74,7 +86,9 @@ jobs:
           sudo apt-get install -y libegl1 libxkbcommon-x11-0 libxcb-cursor0 libxcb-icccm4 libxcb-keysyms1 \
             libxcb-shape0 libxcb-xinerama0 libxcb-randr0 libxcb-render-util0 libxcb-image0 libfuse2 file
       - run: pip install -r requirements-build.txt
-      - run: python packaging/version.py stamp ${{ needs.version.outputs.version }}
+      - name: Stamp the version
+        if: needs.version.outputs.version != '0.0.0'
+        run: python packaging/version.py stamp ${{ needs.version.outputs.version }}
       - run: python packaging/make_icons.py
       - run: pyinstaller --noconfirm packaging/DeluxeCHD.spec
       - run: packaging/linux/build_appimage.sh
@@ -114,7 +128,9 @@ jobs:
           Copy-Item packaging\windows\THIRD-PARTY-NOTICES.txt build\tools\
           foreach ($f in "chdman.exe", "7z.exe", "7z.dll") { if (!(Test-Path "build\tools\$f")) { throw "missing $f" } }
           Get-ChildItem build\tools
-      - run: python packaging/version.py stamp ${{ needs.version.outputs.version }}
+      - name: Stamp the version
+        if: needs.version.outputs.version != '0.0.0'
+        run: python packaging/version.py stamp ${{ needs.version.outputs.version }}
       - run: python packaging/make_icons.py
       - run: pyinstaller --noconfirm packaging/DeluxeCHD.spec
       - name: Smoke test (starts and exits offscreen)

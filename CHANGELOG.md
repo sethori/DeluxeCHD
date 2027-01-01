@@ -3,9 +3,14 @@
 All notable changes to DeluxeCHD are documented here.
 Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-Every push to `main` is released automatically with the next version number (1.0.1, 1.0.2 … 1.0.9, 1.1.0;
-see `packaging/version.py`). Each release on GitHub lists its commits. This file groups the notable
-changes by date, with the first version that included them.
+A push to `main` is released automatically with the next version number (1.0.1, 1.0.2 … 1.0.9, 1.1.0;
+see `packaging/version.py`), unless only documents changed since the last release. Each release on GitHub
+lists its commits. This file groups the notable changes by date, with the first version that included them.
+
+## 2027-01-01
+
+### Changed
+- Updates that only change documents, such as the README, no longer publish a new version.
 
 ## 2026-11-19 (from 1.0.1)
 

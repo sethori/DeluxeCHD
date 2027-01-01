@@ -25,7 +25,7 @@ packaging/linux/build_appimage.sh                      # dist/DeluxeCHD-x86_64.A
 ```
 
 - CI (`.github/workflows/build.yml`) tests and builds the AppImage (ubuntu-22.04) and the Windows installer (Inno Setup, `packaging/windows/DeluxeCHD.iss`, bundles `chdman.exe` from a pinned, checksummed MAME release plus 7-Zip) on every push.
-- **Every push to `main` is a release.** CI picks the next version from the git tags (`packaging/version.py`: each part counts 0-9 and rolls over, 1.0.9 → 1.1.0 → … 1.9.9 → 2.0.0), stamps it into the build, and publishes tag `vX.Y.Z` with the commit subjects as notes. Don't create version tags by hand, and don't edit `__version__` (it stays `0.0.0` in source). Write commit subjects users can read, since they appear in the in-app update dialog.
+- **A push to `main` is a release unless only documents changed since the latest release tag** (`packaging/version.py check`). Documents are Markdown files and README-only images outside `src/` and `packaging/`. `LICENSE` is not one, because the Windows installer embeds it. When unsure, CI releases. For a release, CI picks the next version from the git tags (`packaging/version.py`: each part counts 0-9 and rolls over, 1.0.9 → 1.1.0 → … 1.9.9 → 2.0.0), stamps it into the build, and publishes tag `vX.Y.Z` with the commit subjects as notes. Don't create version tags by hand, and don't edit `__version__` (it stays `0.0.0` in source). Write commit subjects users can read, since they appear in the in-app update dialog.
 - **The updater and `install.sh` depend on the exact asset names** `DeluxeCHD-x86_64.AppImage`, `DeluxeCHD-Setup-x64.exe` and `SHA256SUMS`. Don't rename them.
 - The spec file prunes host system libraries (glib, GTK, X11, libstdc++ and others) from the Linux bundle on purpose. Keep that list when changing it.
 - `build/` and `dist/` are gitignored. Never commit build output.
@@ -58,7 +58,7 @@ packaging/linux/build_appimage.sh                      # dist/DeluxeCHD-x86_64.A
 - Keep two permanent Orca workspaces and branches. The project folder stays on stable `main` for builds, installs and releases. Never develop or push directly there.
 - All agents reuse the `dev` workspace on `dev` for development, fixes, experiments and tests. Start a new chat when the topic changes. Never create per-task branches, workspaces or PRs.
 - Check the branch and working tree first. Coordinate overlapping edits and commits with other agents, preserve existing work and commit only your changes. Push to `origin/dev` when a remote is configured. CI tests and builds `dev` without publishing a release.
-- Open a `dev` → `main` PR only when Seth is ready to release. Wait for green CI and Seth's explicit instruction to merge. Prefer a merge commit to preserve ancestry. Every push to `main` triggers a release.
+- Open a `dev` → `main` PR only when Seth is ready to release. Wait for green CI and Seth's explicit instruction to merge. Prefer a merge commit to preserve ancestry. A push to `main` triggers a release unless only documents changed since the last one.
 - After release, keep both branches and workspaces. Fetch, fast-forward `main` to `origin/main`, then fast-forward `dev` to the released commit and push `dev`. If histories diverge, coordinate integration without rewriting shared history.
 
 ## How to work here (owner preferences)
